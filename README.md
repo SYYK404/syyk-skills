@@ -31,7 +31,9 @@ Windows 上一条命令装到用户级：
 
 | Skill | 说明 | 出处 |
 |---|---|---|
+| [`export-favorites`](skills/export-favorites/SKILL.md) | 导出抖音 / B站 / 掘金 / 小红书 / 小黑盒收藏；抖音走官方 `douyin-open-cli` | 自研 |
 | [`project-analysis`](skills/project-analysis/SKILL.md) | 把陌生、庞大或历史包袱重的代码库解析成架构地图、风险清单和下一步行动 | 译自 [Bamzzo/project-analysis-skill](https://github.com/Bamzzo/project-analysis-skill)（MIT） |
+| [`visual-diagram`](skills/visual-diagram/SKILL.md) | 把一段解释画成自解释 SVG：先想模型再布局，可分页边讲边画，自带校验脚本 | 从 Vibe Learning 的 answer-spec 提炼 |
 
 ## 目录约定
 

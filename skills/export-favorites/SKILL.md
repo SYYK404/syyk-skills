@@ -1,6 +1,6 @@
 ---
 name: export-favorites
-description: 从抖音、B站、掘金、小红书、小黑盒导出用户自己账号的收藏到本地 JSON/Markdown/TXT。在浏览器自动化环境中提取（抖音=DOM 滚动、B站=页内 API、掘金=SSR 流式 DOM、小红书=DOM 滚动、小黑盒=页内 fetch 重放）。只要用户提到导出/备份/抓取收藏、收藏夹、收藏集、favorites，或想拿回自己账号的收藏数据——哪怕只提到其中一个平台——都使用本技能。
+description: 从抖音、B站、掘金、小红书、小黑盒导出用户自己账号的收藏到本地 JSON/Markdown/TXT。抖音走官方 `douyin-open-cli`（扫码授权 + 游标分页），其余平台在浏览器自动化环境中提取（B站=页内 API、掘金=SSR 流式 DOM、小红书=DOM 滚动、小黑盒=页内 fetch 重放）。只要用户提到导出/备份/抓取收藏、收藏夹、收藏集、favorites，或想拿回自己账号的收藏数据——哪怕只提到其中一个平台——都使用本技能。
 ---
 
 # 收藏导出（抖音 / B站 / 掘金 / 小红书 / 小黑盒）
@@ -9,13 +9,14 @@ description: 从抖音、B站、掘金、小红书、小黑盒导出用户自己
 
 ## 环境要求
 
-需要一个能操控**用户已登录会话所在浏览器**的自动化能力（浏览器扩展注入、CDP 附加、Playwright、内置浏览器均可）。ZCode 环境用 browser-use 内置浏览器，先加载 `browser-use:control-browser` 技能。
+- **抖音**：需要官方 CLI `douyin-open-cli`（扫码登录，只读），不需要浏览器自动化。没装时按 [references/douyin.md](references/douyin.md) 的安装说明处理；装不上就如实告知并停止。
+- **其余平台**：需要一个能操控**用户已登录会话所在浏览器**的自动化能力（浏览器扩展注入、CDP 附加、Playwright、内置浏览器均可）。ZCode 环境用 browser-use 内置浏览器，先加载 `browser-use:control-browser` 技能。
 
-环境里没有浏览器自动化能力时，如实告知并停止——不要降级为脚本自建 HTTP 会话模拟登录：收藏接口强依赖登录态与风控，极易触发封禁。
+任何平台都不要降级为脚本自建 HTTP 会话模拟登录：浏览器平台的接口强依赖登录态与风控，极易触发封禁；抖音只走官方 CLI 的 OAuth，不自己拼接口。
 
 ## 总体流程
 
-1. 绑定目标站点页面（见「标签选择」）；未登录则引导用户登录（见各平台参考文件）。
+1. **抖音**：确认 `douyin-open-cli` 已登录（未登录按 [references/douyin.md](references/douyin.md) 扫码），然后跑 `scripts/douyin-favorites.mjs`。**其余平台**：绑定目标站点页面（见「标签选择」），未登录则引导用户登录（见各平台参考文件）。
 2. 按平台路线提取全部收藏，**边提取边落盘**（每轮循环追加保存，中途失败不丢已抓数据）。
 3. 用 `scripts/export-formats.mjs` 合并产出最终 JSON/Markdown/TXT。
 
@@ -23,13 +24,13 @@ description: 从抖音、B站、掘金、小红书、小黑盒导出用户自己
 
 | 平台 | 提取路线 | 详细参考 |
 |---|---|---|
-| 抖音 | DOM 滚动 + 增量提取（内滚容器） | [references/douyin.md](references/douyin.md) |
+| 抖音 | 官方 CLI `user favorites`，游标分页（扫码授权，只读） | [references/douyin.md](references/douyin.md) |
 | B站 | 页面上下文调用 B站自有 API（收藏夹 + 合集两种） | [references/bilibili.md](references/bilibili.md) |
 | 掘金 | 收藏集 SSR 流式渲染，滚动等流推完再从 DOM 提取 | [references/juejin.md](references/juejin.md) |
 | 小红书 | DOM 滚动提取虚拟列表卡片（API 有签名壁垒，只读 DOM 不碰接口） | [references/xiaohongshu.md](references/xiaohongshu.md) |
 | 小黑盒 | 页面上下文 fetch 重放收藏 API（offset 分页，无签名壁垒） | [references/xiaoheihe.md](references/xiaoheihe.md) |
 
-进入某平台前**必须先读对应参考文件**——每个平台的关键选择器、接口参数都在里面，不要凭记忆猜。
+进入某平台前**必须先读对应参考文件**——每个平台的关键选择器或命令参数都在里面，不要凭记忆猜。
 
 ## 通用执行协议
 
@@ -47,15 +48,18 @@ description: 从抖音、B站、掘金、小红书、小黑盒导出用户自己
 - 导航后等待页面就绪（domcontentloaded 或等价状态）再观察。
 
 **登录**（需要用户参与，脚本无法代替）：
+- 抖音不走这一节：用 `douyin-open-cli auth login --begin` / `--complete` 扫码，把返回的二维码 PNG 嵌在消息里，细节见 [references/douyin.md](references/douyin.md)。
 - 验证码（滑块/拼图）无法自动化，提示用户在浏览器中手动完成。
 - 二维码登录：页面出现二维码后请用户扫码，用轮询循环检测登录态（每 5s 查一次页面特征，最多 ~100s）。检测条件选「登录后才消失/出现」的元素，且**基于元素可见性判断**（如按钮 `offsetParent` 为空）——不要用全文文本包含判断，SPA 隐藏组件的文本会残留导致永远检测不到。二维码过期时先刷新再继续轮询。
 
-**提取循环的停止条件**（三平台通用）：
+**提取循环的停止条件**（浏览器路线）：
 - 连续 N 轮（4~7，按平台）无新增 → 停止。
 - 有官方计数时（页面显示的总数），达到计数即提前停止。
 - 实抓数 < 官方计数是**正常现象**：差额是已删除/已失效条目，页面计数包含但列表不渲染。不要为此反复重试，如实记录差额即可。
 
-**数据结构**：每个平台/收藏夹存一个原始 JSON 文件（含 `platform`、分组字段、`exportTime`、`data[]`），条目统一有 `title`、`url`，其余字段按平台（`author`/`uploader` 等）。去重一律用 `Map<url, item>`。
+抖音不走这套判断：由 CLI 返回的 cursor / `has_more` / 空页决定，`scripts/douyin-favorites.mjs` 已处理。
+
+**数据结构**：每个平台/收藏夹存一个原始 JSON 文件（含 `platform`、分组字段、`exportTime`、`data[]`），条目统一有 `title`、`url`，其余字段按平台（`author`/`uploader` 等）。去重按条目的 id 或 `url`。抖音的原始 JSON 由 `scripts/douyin-favorites.mjs` 直接产出，字段和上面一致。
 
 ## 导出
 
@@ -73,4 +77,4 @@ node <本技能目录>/scripts/build-overview-html.mjs <原始JSON目录>
 
 ## 扩展：知乎（未实测）
 
-知乎走与抖音相同的 DOM 路线，选择器参考 [favorites-manager 项目](https://github.com/rookiejefren/favorites-manager)（`.CollectionDetailPageItem`、`.List-item` 等，翻页用 `.PaginationButton-next`）。按「选择器降级 + 逐条 try/catch」的防御式写法处理，并把实际验证过的选择器回写进本技能。
+知乎走 DOM 路线（与抖音的 CLI 路线无关），选择器参考 [favorites-manager 项目](https://github.com/rookiejefren/favorites-manager)（`.CollectionDetailPageItem`、`.List-item` 等，翻页用 `.PaginationButton-next`）。按「选择器降级 + 逐条 try/catch」的防御式写法处理，并把实际验证过的选择器回写进本技能。

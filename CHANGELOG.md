@@ -4,6 +4,16 @@
 
 Skill 的版本号跟仓库一致：`.github` 之外任何会改变 skill 行为的内容（增删 skill、改 `description`、改指令措辞）都算 **minor** 以上，只改错字或改链接算 **patch**。
 
+## [0.2.0] - 2026-12-08
+
+### 新增
+
+- `skills/visual-diagram`：把一段解释画成一张自包含 SVG 的 skill；含先想模型、画布/排版规矩、`data-step`/`data-say` 分页协议和 `scripts/check.mjs` 校验器，从 Vibe Learning 的 `answer-spec.md` 提炼。
+
+### 变更
+
+- `skills/export-favorites`：抖音收藏改用官方 `douyin-open-cli`（扫码授权 + `user favorites` 游标分页），新增 `scripts/douyin-favorites.mjs`；抖音不再需要浏览器自动化，移除 DOM 滚动提取路线。
+
 ## [0.1.0] - 2026-10-27
 
 ### 新增
