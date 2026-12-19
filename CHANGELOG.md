@@ -4,6 +4,12 @@
 
 Skill 的版本号跟仓库一致：`.github` 之外任何会改变 skill 行为的内容（增删 skill、改 `description`、改指令措辞）都算 **minor** 以上，只改错字或改链接算 **patch**。
 
+## [Unreleased]
+
+### 变更
+
+- `skills/project-analysis`：新增 `references/diagram-guide.md` 画图规范（图型选择、证据线型、可读性、Mermaid 保守子集与自检）；`SKILL.md` 与 `output-templates.md` 明确静态架构图/动态流程图分工，补充带图填充示例；各项目类型 reference 里的 ASCII 箭头流程改为 Mermaid 模板；补充大项目协议触发阈值与只读命令白名单；明确配置约束类关系须在图中标明“允许方向”。
+
 ## [0.2.0] - 2026-12-08
 
 ### 新增

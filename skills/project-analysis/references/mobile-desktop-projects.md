@@ -28,25 +28,27 @@
 
 移动/原生：
 
-```text
-平台启动
--> 原生生命周期钩子
--> 应用根/导航
--> 页面/视图模型/状态
--> 服务/API/持久化/原生桥
--> UI 更新或平台副作用
+```mermaid
+flowchart TD
+  launch["平台启动"] --> hook["原生生命周期钩子"]
+  hook --> nav["应用根 / 导航"]
+  nav --> page["页面 / 视图模型 / 状态"]
+  page --> svc["服务 / API / 持久化 / 原生桥"]
+  svc --> ui["UI 更新或平台副作用"]
 ```
 
 Electron/Tauri：
 
-```text
-桌面进程
--> 主进程/原生运行时
--> preload/桥 或 command 注册表
--> 渲染进程 UI
--> IPC/原生命令/API client
--> 文件系统/网络/OS 副作用
+```mermaid
+flowchart TD
+  proc["桌面进程"] --> main["主进程 / 原生运行时"]
+  main --> bridge["preload / 桥 或 command 注册表"]
+  bridge --> ui["渲染进程 UI"]
+  ui --> ipc["IPC / 原生命令 / API client"]
+  ipc --> side["文件系统 / 网络 / OS 副作用"]
 ```
+
+以上是追踪边界模板，不是输出内容——按 `diagram-guide.md` 替换为实际模块与证据。
 
 ## 常见失败模式
 

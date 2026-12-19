@@ -7,4 +7,5 @@
   - 修复 `agents/openai.yaml`（上游之外本仓库曾存在的无效 YAML 问题）
   - 合并重复的探查清单，明确「核心工作流」与「大项目协议」的适用边界
   - 补充填充示例（output-templates.md）、证据类 anti-pattern、参考文件加载表格
+  - 新增画图规范（references/diagram-guide.md）与带图填充示例；将各 references 中的 ASCII 流程模板改为 Mermaid；补充大项目协议触发阈值与只读命令白名单
 - 上游更新时，diff 上游变更与本版差异后酌情合并，并更新各文件头部与本文的 commit 标注。
