@@ -9,6 +9,7 @@ Skill 的版本号跟仓库一致：`.github` 之外任何会改变 skill 行为
 ### 变更
 
 - `skills/project-analysis`：新增 `references/diagram-guide.md` 画图规范（图型选择、证据线型、可读性、Mermaid 保守子集与自检）；`SKILL.md` 与 `output-templates.md` 明确静态架构图/动态流程图分工，补充带图填充示例；各项目类型 reference 里的 ASCII 箭头流程改为 Mermaid 模板；补充大项目协议触发阈值与只读命令白名单；明确配置约束类关系须在图中标明“允许方向”。
+- `skills/visual-diagram`：补充按宿主交付方式、`steps` 协议边界、XML 转义、字体与坐标布局细则（`references/layout.md`）、Vibe Learning 协议（`references/vibe-learning.md`）与 draw/steps 完整示例（`references/examples.md`）；`scripts/check.mjs` 增强为引号安全解析，新增 `--help`/`--strict`/`--embed`、`viewBox` 与尺寸校验、id 引用完整性、XML 转义检测、分页标注校验与友好报错，并添加 `scripts/check.test.mjs` 回归测试。
 
 ## [0.2.0] - 2026-12-08
 
