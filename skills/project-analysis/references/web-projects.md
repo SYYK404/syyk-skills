@@ -33,17 +33,18 @@
 
 追踪：
 
-```text
-用户交互
--> UI 处理器
--> API client
--> HTTP 请求
--> 后端路由
--> 服务/控制器
--> 数据库/外部 API
--> 响应
--> UI 状态更新
+```mermaid
+flowchart LR
+  ui["用户交互"] --> handler["UI 处理器"]
+  handler --> client["API client"]
+  client --> route["后端路由"]
+  route --> service["服务 / 控制器"]
+  service --> data["数据库 / 外部 API"]
+  data --> response["响应"]
+  response --> state["UI 状态更新"]
 ```
+
+这是追踪边界模板，不是输出内容——按 `diagram-guide.md` 替换为实际模块与证据。
 
 ## 环境与运行时
 

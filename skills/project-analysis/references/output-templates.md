@@ -41,10 +41,17 @@
 - 常见启动失败点：
 
 ## 5. 架构
-有用时附一张 Mermaid 图。
+- 分层与边界：
+- 图 5-1（静态结构图，满足 diagram-guide 条件时画，不表达调用顺序）：
+  - 标题（一句话结论 + 证据标签）：
+  - 图例 / 证据：
+  - 略过画图时的理由（若略过）：
 
 ## 6. 主要数据/控制流
 逐步描述请求/任务路径。
+- 图 6-1（动态路径图，`sequenceDiagram` 或带编号的 flowchart；推断边用虚线标 `?`）：
+  - 标题（一句话结论 + 证据标签）：
+  - 图例 / 证据：
 
 ## 7. 核心模块
 | 模块 | 职责 | 调用方 | 依赖 | 失败模式 |
@@ -111,7 +118,9 @@
 |---|---|---|---|
 
 ## 架构地图
-有用时附一张 Mermaid 图。
+- 图（静态结构与边界；规则见 diagram-guide）：
+  - 标题（一句话结论 + 证据标签）：
+  - 图例 / 证据：
 
 ## 已追踪的核心流程
 | 流程 | 起点 | 主要模块 | 状态/外部系统 | 验证 |
@@ -185,6 +194,9 @@
 - 外部系统：
 
 ## 架构图
+- 图 5-1（静态结构 / 边界，按需）：
+- 图 6-1（核心流程时序或编号路径，按需）：
+- 图例 / 证据：
 
 ## 逐层拆解
 
@@ -223,6 +235,9 @@
 ## 复现路径
 
 ## 涉及的层次
+有帮助时附失败边界图（`flowchart`，假设中的边用虚线并标 `?`）：
+- 图（标题 + 证据标签）：
+- 图例 / 证据：
 
 ## 已收集的证据
 
@@ -326,3 +341,49 @@ Node.js 18+，无框架，零运行时依赖（Runtime-verified：package.json d
 1. `npm test` — 验证现有 12 个测试是否通过
 2. `node bin/md2post.js examples/demo.md -o /tmp/out && open /tmp/out` — 冒烟验证主流程
 ```
+
+## 填充示例：带图的架构分析（节选）
+
+沿用上面的虚构项目 md2post，展示图、标题、图例与证据的配合方式；内容为虚构，格式为准。
+
+````markdown
+## 架构地图
+
+图 5-1：CLI 单进程，转换与模板拼装之间没有运行时边界（Observed）
+
+```mermaid
+flowchart LR
+  subgraph cli["CLI 进程（单进程）"]
+    entry["bin/md2post.js<br/>参数解析"] --> convert["lib/convert.js<br/>Markdown → HTML"]
+    convert --> template["lib/template.js<br/>套用 HTML 模板"]
+  end
+  template --> fs["输出目录<br/>文件写入"]
+  classDef external fill:#E8EBFB,stroke:#2E44C6
+  class fs external
+```
+
+图例 / 证据：实线 = Observed（`package.json:12-15`、`lib/convert.js:15-64`、`lib/template.js:8-40`）；无推断边。
+
+## 主要数据/控制流
+
+图 6-1：嵌套列表走手写正则分支，深嵌套行为未验证（Observed 结构 / Open 行为）
+
+```mermaid
+sequenceDiagram
+  participant u as 用户
+  participant bin as bin/md2post.js
+  participant c as lib/convert.js
+  participant t as lib/template.js
+  u->>bin: md2post input.md -o dist/
+  bin->>c: convert(markdown)
+  c-->>c: 按行分块
+  c->>c: 列表块走正则解析<br/>lib/convert.js:30-44
+  c-->>bin: HTML 片段
+  bin->>t: render(html)
+  t-->>bin: 完整页面
+  bin->>u: 写入 dist/ 并退出 0
+  Note over c: 深嵌套列表行为未验证（Open）
+```
+
+图例 / 证据：参与者与消息均来自 `bin/md2post.js:8-21` 与 `lib/convert.js:15-64`；仅结构为 Observed，深嵌套行为待运行验证，转为开放问题。
+````

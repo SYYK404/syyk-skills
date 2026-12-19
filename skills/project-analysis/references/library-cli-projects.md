@@ -43,37 +43,39 @@
 
 CLI：
 
-```text
-argv
--> 命令解析器
--> 配置/env 加载
--> 命令处理器
--> 核心库
--> 文件系统/网络/进程副作用
--> stdout/stderr/退出码
+```mermaid
+flowchart LR
+  argv["argv"] --> parser["命令解析器"]
+  parser --> config["配置 / env 加载"]
+  config --> cmd["命令处理器"]
+  cmd --> core["核心库"]
+  core --> io["文件系统 / 网络 / 进程副作用"]
+  io --> exit["stdout / stderr / 退出码"]
 ```
 
 库/SDK：
 
-```text
-消费者 import
--> 公共 API
--> 校验/配置
--> 核心实现
--> 适配器/外部依赖
--> 返回值/错误
+```mermaid
+flowchart LR
+  consumer["消费者 import"] --> api["公共 API"]
+  api --> validate["校验 / 配置"]
+  validate --> impl["核心实现"]
+  impl --> adapter["适配器 / 外部依赖"]
+  adapter --> ret["返回值 / 错误"]
 ```
 
 插件/扩展：
 
-```text
-宿主运行时
--> manifest/激活
--> 扩展入口
--> 注册的命令/钩子/工具
--> 宿主 API 调用
--> 用户可见或系统可见的效果
+```mermaid
+flowchart LR
+  host["宿主运行时"] --> manifest["manifest / 激活"]
+  manifest --> entry["扩展入口"]
+  entry --> reg["注册的命令 / 钩子 / 工具"]
+  reg --> hostapi["宿主 API 调用"]
+  hostapi --> effect["用户可见或系统可见的效果"]
 ```
+
+以上是追踪边界模板，不是输出内容——按 `diagram-guide.md` 替换为实际模块与证据。
 
 ## 常见失败模式
 
